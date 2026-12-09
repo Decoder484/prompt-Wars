@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en" data-persona="family">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventTrio Studio — The Agent Trio AI Event Planner</title>
+  <style>
+    :root {
+      --bg: #fdf8f3;
+      --bg-soft: #f6ede4;
+      --surface: #ffffff;
+      --surface-2: #fffaf5;
+      --text: #2a1e17;
+      --muted: #6f5b4f;
+      --border: #ead9ca;
+      --accent: #d96b38;
+      --accent-2: #e09f3e;
+      --accent-text: #ffffff;
+      --accent-glow: rgba(217, 107, 56, 0.14);
+      --ok: #2d8a5b;
+      --warn: #c46d16;
+      --danger: #c43c3c;
+      --radius: 18px;
+      --shadow: 0 12px 32px rgba(42, 30, 23, 0.08);
+      --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    html[data-persona="college"] {
+      --bg: #0b0d1a;
+      --bg-soft: #13172d;
+      --surface: #171b33;
+      --surface-2: #1f2545;
+      --text: #f3f5ff;
+      --muted: #a6b0d6;
+      --border: #2c3563;
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
+      --accent-text: #ffffff;
+      --accent-glow: rgba(124, 92, 255, 0.24);
+      --ok: #22d39c;
+      --warn: #ffb84d;
+      --danger: #ff5c8a;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-persona="business"] {
+      --bg: #f3f6fa;
+      --bg-soft: #e6ecf4;
+      --surface: #ffffff;
+      --surface-2: #f8fafd;
+      --text: #0f1f38;
+      --muted: #4b5e7a;
+      --border: #d5dfec;
+      --accent: #145388;
+      --accent-2: #0d9488;
+      --accent-text: #ffffff;
+      --accent-glow: rgba(20, 83, 136, 0.14);
+      --ok: #0d8a5e;
+      --warn: #b4690e;
+      --danger: #b92b27;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(15, 31, 56, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.35s ease, color 0.35s ease;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--accent-text);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand small { display: block; color: var(--muted); font-size: 0.78rem; }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-text);
+      border: none;
+      box-shadow: 0 8px 20px var(--accent-glow);
+    }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    /* Hero + Intro Persona Selector */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) + 4px);
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.45rem, 2.8vw, 2.2rem);
+      line-height: 1.2;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p.subtitle {
+      color: var(--muted);
+      max-width: 780px;
+      margin-bottom: 20px;
+      font-size: 0.98rem;
+    }
+
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .persona-card {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: all 0.22s ease;
+      position: relative;
+    }
+
+    .persona-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .persona-card.active {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+
+    .persona-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .persona-icon { font-size: 1.55rem; }
+    .persona-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--muted);
+    }
+    .persona-card.active .persona-pill {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .persona-card h3 { font-size: 1.02rem; margin-bottom: 4px; }
+    .persona-card p { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
+    .persona-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .persona-tags span {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-soft);
+      color: var(--muted);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 16px; }
+
+    /* Form Controls */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .field label span.hint { color: var(--muted); font-weight: 500; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .row-2 { display: grid; grid-template-columns: 100px 1fr; gap: 8px; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .sample-box {
+      background: var(--bg-soft);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Trio Pipeline Theater */
+    .trio-pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 640px) {
+      .trio-pipeline { grid-template-columns: 1fr; }
+    }
+
+    .agent-node {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      transition: all 0.25s ease;
+    }
+    .agent-node.working {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .agent-node.done { border-color: var(--ok); }
+    .agent-node.loopback { border-color: var(--warn); }
+
+    .agent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .agent-name { font-weight: 700; font-size: 0.9rem; }
+    .agent-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--muted);
+    }
+    .agent-node.working .agent-status { background: var(--accent); color: var(--accent-text); }
+    .agent-node.done .agent-status { background: rgba(34, 211, 156, 0.16); color: var(--ok); }
+    .agent-node.loopback .agent-status { background: rgba(255, 184, 77, 0.2); color: var(--warn); }
+    .agent-desc { font-size: 0.79rem; color: var(--muted); }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-box small { display: block; color: var(--muted); font-size: 0.75rem; }
+    .stat-box strong { font-size: 1.15rem; font-weight: 800; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Audit Alert Banner */
+    .audit-banner {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--warn);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .audit-item {
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.85rem;
+    }
+    .audit-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .sev-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: rgba(255, 184, 77, 0.2);
+      color: var(--warn);
+      margin-right: 6px;
+    }
+
+    /* Timeline */
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    @media (max-width: 580px) {
+      .timeline-item { grid-template-columns: 1fr; }
+    }
+    .time-col { font-weight: 700; font-size: 0.85rem; color: var(--accent); }
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      margin-left: 6px;
+    }
+
+    /* Budget */
+    .budget-layout {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 680px) {
+      .budget-layout { grid-template-columns: 1fr; }
+    }
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 8px;
+    }
+    .color-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    /* Checklist */
+    .progress-wrap {
+      height: 9px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: width 0.25s ease;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .check-row.done-task .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Agent Log & Refine Chat */
+    .log-step {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+    .log-step ul { margin: 6px 0 0 18px; color: var(--muted); }
+
+    .chat-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .chat-bar { display: flex; gap: 8px; margin-top: 8px; }
+    .trio-reply {
+      margin-top: 12px;
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.84rem;
+      display: grid;
+      gap: 6px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--muted);
+    }
+    .empty-state .big-icon { font-size: 2.6rem; margin-bottom: 10px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 99;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 720px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .prompt-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin: 8px 0 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    @media print {
+      .topbar-actions, .form-panel, .chat-box, .hero-badge, .sample-box, .tabs { display: none !important; }
+      .workspace { grid-template-columns: 1fr !important; }
+      .tab-panel { display: block !important; margin-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">3A</div>
+        <div>
+          <h1>EventTrio Studio</h1>
+          <small>Mastermind • Workhorse • Devil's Advocate</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="btnPrompts" type="button">🧠 View Trio Prompts</button>
+        <button class="btn btn-sm" id="btnApiModal" type="button">⚙️ AI Key (Optional)</button>
+        <button class="btn btn-sm" id="btnExportJson" type="button" disabled>⬇️ Export JSON</button>
+        <button class="btn btn-sm" id="btnPrint" type="button" disabled>🖨️ Print / PDF</button>
+      </div>
+    </header>
+
+    <!-- Intro Section with Adaptive Persona Cards -->
+    <section class="hero">
+      <div class="hero-badge" id="heroBadge">✨ Adaptive AI Event Studio • Built for Everyone</div>
+      <h2 id="heroTitle">Who is planning today? Choose your event vibe.</h2>
+      <p class="subtitle" id="heroSubtitle">
+        Our 3-agent AI team adapts its tone, layout, and priorities to you — warm &amp; effortless for families, trendy &amp; energetic for college fests, or crisp &amp; executive for business events.
+      </p>
+
+      <div class="persona-grid" id="personaGrid">
+        <button class="persona-card active" data-persona="family" type="button">
+          <div class="persona-top">
+            <span class="persona-icon">🏡</span>
+            <span class="persona-pill">Selected</span>
+          </div>
+          <h3>Family Event</h3>
+          <p>Warm, plain-spoken &amp; stress-free guidance so every relative feels comfortable.</p>
+          <div class="persona-tags">
+            <span>Birthdays</span><span>Anniversaries</span><span>Reunions</span>
+          </div>
+        </button>
+
+        <button class="persona-card" data-persona="college" type="button">
+          <div class="persona-top">
+            <span class="persona-icon">⚡</span>
+            <span class="persona-pill">Switch Vibe</span>
+          </div>
+          <h3>College Fest</h3>
+          <p>Youth-trendy, high-energy campus flow with soundchecks, reel zones &amp; crew shifts.</p>
+          <div class="persona-tags">
+            <span>Tech Fest</span><span>Cultural Night</span><span>Hackathon</span>
+          </div>
+        </button>
+
+        <button class="persona-card" data-persona="business" type="button">
+          <div class="persona-top">
+            <span class="persona-icon">💼</span>
+            <span class="persona-pill">Switch Vibe</span>
+          </div>
+          <h3>Business Event</h3>
+          <p>Crisp, executive runbooks with AV redundancy, throughput math &amp; ROI focus.</p>
+          <div class="persona-tags">
+            <span>Product Launch</span><span>Summit</span><span>Team Offsite</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Workspace -->
+    <main class="workspace">
+      <!-- Left: Guided Input Form -->
+      <section class="card form-panel">
+        <div class="card-title">
+          <span id="formHeading">Plan Your Family Event</span>
+        </div>
+        <p class="card-sub" id="formSub">Just enter 4 quick details. The Agent Trio handles the rest.</p>
+
+        <div class="sample-box">
+          <span id="sampleHint">Want to see it in action first?</span>
+          <button class="btn btn-sm" id="btnSample" type="button">✨ Auto-Fill Sample</button>
+        </div>
+
+        <form id="planForm">
+          <div class="field">
+            <label for="eventType">Event Type <span class="hint">Pick or type</span></label>
+            <input id="eventType" type="text" placeholder="e.g., Birthday Party" required />
+            <div class="chip-row" id="eventChips"></div>
+          </div>
+
+          <div class="field">
+            <label for="eventDate">Event Date <span class="hint">For lead-time check</span></label>
+            <input id="eventDate" type="date" required />
+          </div>
+
+          <div class="field">
+            <label for="budget">Total Budget <span class="hint" id="perGuestLive"></span></label>
+            <div class="row-2">
+              <select id="currency">
+                <option value="₹">₹ INR</option>
+                <option value="$">$ USD</option>
+                <option value="€">€ EUR</option>
+                <option value="£">£ GBP</option>
+              </select>
+              <input id="budget" type="number" min="500" step="500" value="35000" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="guests">Number of Guests <span class="hint" id="guestTier">Medium group</span></label>
+            <input id="guests" type="number" min="2" max="50000" value="60" required />
+          </div>
+
+          <div class="field">
+            <label for="notes">Special Preferences <span class="hint">Optional</span></label>
+            <textarea id="notes" rows="2" placeholder="e.g., Vegetarian menu, outdoor lawn, elder seating..."></textarea>
+          </div>
+
+          <button class="btn btn-primary" id="btnGenerate" type="submit" style="width:100%; justify-content:center; padding: 12px;">
+            🚀 Launch Agent Trio
+          </button>
+        </form>
+      </section>
+
+      <!-- Right: Agent Trio Theater & Plan Output -->
+      <section class="card">
+        <!-- 3-Agent Pipeline Visualizer -->
+        <div class="trio-pipeline" id="trioPipeline">
+          <div class="agent-node" id="nodeMastermind">
+            <div class="agent-head">
+              <span class="agent-name">1. Mastermind</span>
+              <span class="agent-status" id="statusMastermind">Standby</span>
+            </div>
+            <div class="agent-desc">Breaks goals into tracks &amp; assigns tasks.</div>
+          </div>
+          <div class="agent-node" id="nodeWorkhorse">
+            <div class="agent-head">
+              <span class="agent-name">2. Workhorse</span>
+              <span class="agent-status" id="statusWorkhorse">Standby</span>
+            </div>
+            <div class="agent-desc">Builds schedule, budget split &amp; checklist.</div>
+          </div>
+          <div class="agent-node" id="nodeAdvocate">
+            <div class="agent-head">
+              <span class="agent-name">3. Devil's Advocate</span>
+              <span class="agent-status" id="statusAdvocate">Standby</span>
+            </div>
+            <div class="agent-desc">Catches risks, sends fixes back &amp; verifies.</div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+          <div class="big-icon">🤝</div>
+          <h3>Ready when you are!</h3>
+          <p>Fill in your event details on the left (or click <strong>Auto-Fill Sample</strong>) to watch Mastermind, Workhorse, and Devil's Advocate collaborate live.</p>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsArea" style="display:none;">
+          <div class="stats-grid" id="statsGrid"></div>
+
+          <p id="planSummary" style="margin-bottom:14px; font-weight:500;"></p>
+
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="tabOverview" type="button">🛡️ Audit &amp; Overview</button>
+            <button class="tab-btn" data-tab="tabSchedule" type="button">🗓️ Schedule</button>
+            <button class="tab-btn" data-tab="tabBudget" type="button">💰 Budget Split</button>
+            <button class="tab-btn" data-tab="tabChecklist" type="button">✅ Checklist</button>
+            <button class="tab-btn" data-tab="tabLog" type="button">🔄 Agent Loop Log</button>
+          </div>
+
+          <!-- Tab 1: Overview & Devil's Advocate Audit -->
+          <div class="tab-panel active" id="tabOverview">
+            <div class="audit-banner">
+              <strong style="display:block; margin-bottom:8px;">😈 Devil's Advocate Caught &amp; Sent Back for Fixes:</strong>
+              <div id="auditList"></div>
+            </div>
+            <div style="font-size:0.86rem; color:var(--muted);" id="engineBadge"></div>
+          </div>
+
+          <!-- Tab 2: Schedule -->
+          <div class="tab-panel" id="tabSchedule">
+            <div id="scheduleList"></div>
+          </div>
+
+          <!-- Tab 3: Budget -->
+          <div class="tab-panel" id="tabBudget">
+            <div class="budget-layout">
+              <div id="budgetDonut" style="display:grid; place-items:center;"></div>
+              <div id="budgetList"></div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Checklist -->
+          <div class="tab-panel" id="tabChecklist">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px;">
+              <strong>Checklist Progress</strong>
+              <span id="checkProgressLabel">0 / 0 done</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="checkProgressBar"></div></div>
+            <div id="checklistItems"></div>
+            <div class="chat-bar" style="margin-top:10px;">
+              <input id="newTaskInput" type="text" placeholder="Add your own checklist task..." />
+              <button class="btn btn-sm" id="btnAddTask" type="button">+ Add</button>
+            </div>
+          </div>
+
+          <!-- Tab 5: Agent Collaboration Log -->
+          <div class="tab-panel" id="tabLog">
+            <div id="agentLogList"></div>
+          </div>
+
+          <!-- Interactive "Ask the Trio" Refinement Chat -->
+          <div class="chat-box">
+            <strong style="font-size:0.92rem;">💬 Ask the Agent Trio to Adjust Anything</strong>
+            <div class="chip-row" style="margin-top:6px;">
+              <button class="chip refine-chip" data-msg="Add a DJ and music session" type="button">+ Add DJ / Music</button>
+              <button class="chip refine-chip" data-msg="Make catering 100% vegetarian & allergen-labeled" type="button">🥗 Veg &amp; Allergen Safe</button>
+              <button class="chip refine-chip" data-msg="Add indoor rain & weather backup" type="button">☔ Rain Backup</button>
+              <button class="chip refine-chip" data-msg="Cut budget by 15% without losing quality" type="button">📉 Trim Budget 15%</button>
+            </div>
+            <div class="chat-bar">
+              <input id="refineInput" type="text" placeholder="e.g., Add a 30-min kids magic show or adjust seating..." />
+              <button class="btn btn-primary btn-sm" id="btnRefine" type="button">Update Plan</button>
+            </div>
+            <div id="trioReplyBox" class="trio-reply" style="display:none;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Prompts Modal -->
+  <div class="modal-backdrop" id="promptsModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3>🧠 Documented Agent Trio Prompts (<span id="modalPersonaName">Family Event</span>)</h3>
+        <button class="btn btn-sm" id="closePrompts" type="button">✕ Close</button>
+      </div>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+        Each persona dynamically loads tailored system prompts for Mastermind, Workhorse, and Devil's Advocate.
+      </p>
+      <strong>1. Mastermind Prompt</strong>
+      <div class="prompt-block" id="promptMastermind"></div>
+      <strong>2. Workhorse Prompt</strong>
+      <div class="prompt-block" id="promptWorkhorse"></div>
+      <strong>3. Devil's Advocate Prompt</strong>
+      <div class="prompt-block" id="promptAdvocate"></div>
+    </div>
+  </div>
+
+  <!-- Optional API Key Modal -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3>⚙️ Optional Live Gemini API Key</h3>
+        <button class="btn btn-sm" id="closeApi" type="button">✕</button>
+      </div>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+        EventTrio works 100% out-of-the-box with its built-in Smart Trio Engine. If you want live Gemini LLM generation in this browser session, paste a Gemini key below (never saved to GitHub).
+      </p>
+      <input id="sessionApiKey" type="password" placeholder="AIza... (optional)" />
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button class="btn btn-sm" id="clearApi" type="button">Clear</button>
+        <button class="btn btn-primary btn-sm" id="saveApi" type="button">Use in Session</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PERSONA_CONFIG = {
+      family: {
+        badge: "🏡 Family Mode • Warm, Comfortable & Stress-Free",
+        title: "Plan a joyful family gathering without the stress.",
+        subtitle: "Simple, comforting guidance tailored for parents, elders, and relatives — clear timelines with breathing room and zero confusing jargon.",
+        formHeading: "Plan Your Family Event",
+        formSub: "Tell us a few cozy details and our 3 AI helpers will take care of everything.",
+        sampleHint: "New here? Try a sample birthday plan:",
+        chips: ["Birthday Party", "25th Anniversary", "Family Reunion", "Housewarming"],
+        sample: { event_type: "Grandma's 70th Birthday Party", budget: 45000, guests: 55, currency: "₹", notes: "Elder-friendly seating, pure veg dinner, kids' corner" }
+      },
+      college: {
+        badge: "⚡ College Fest Mode • Youth-Trendy & Zero Dead Air",
+        title: "Drop a legendary campus fest that everyone posts about.",
+        subtitle: "Built for student committees — stage soundchecks, dual-lane QR check-in, 360 reel zones, sponsor shoutouts, and tight crew shift schedules.",
+        formHeading: "Launch Your College Event",
+        formSub: "Plug in your fest stats — the Agent Trio handles ops & vibe checks.",
+        sampleHint: "Testing fast? Load a live campus fest:",
+        chips: ["Tech & Cultural Fest", "24h Hackathon", "Freshers Night", "Battle of Bands"],
+        sample: { event_type: "TechnoVibe Campus Fest", budget: 120000, guests: 350, currency: "₹", notes: "360 reel booth, main stage DJ finale, sponsor stalls" }
+      },
+      business: {
+        badge: "💼 Business Mode • Executive Precision & ROI Focus",
+        title: "Deliver boardroom-ready events with verified risk control.",
+        subtitle: "Structured runbooks for launches, summits, and offsites — complete with AV redundancy checks, check-in throughput math, and a protected 10% PMO reserve.",
+        formHeading: "Configure Business Event",
+        formSub: "Provide scope parameters for a Devil's-Advocate-audited runbook.",
+        sampleHint: "Preview an executive summit runbook:",
+        chips: ["Product Launch", "Leadership Summit", "Client Workshop", "Annual Team Offsite"],
+        sample: { event_type: "AI Product Launch & Executive Mixer", budget: 250000, guests: 140, currency: "₹", notes: "Executive keynote, dual demo pods, QR NPS feedback" }
+      }
+    };
+
+    const BUDGET_COLORS = ["#d96b38", "#3b82f6", "#10b981", "#8b5cf6", "#f59e0b"];
+
+    let currentPersona = "family";
+    let currentPlan = null;
+    let personasMeta = {};
+    let sessionKey = "";
+
+    // Default date 14 days from today
+    const d = new Date();
+    d.setDate(d.getDate() + 14);
+    document.getElementById("eventDate").value = d.toISOString().split("T")[0];
+
+    fetch("/api/personas")
+      .then(r => r.json())
+      .then(data => { personasMeta = data.personas || {}; updatePromptModal(); })
+      .catch(() => {});
+
+    function updateLiveHelpers() {
+      const budget = Number(document.getElementById("budget").value || 0);
+      const guests = Math.max(1, Number(document.getElementById("guests").value || 1));
+      const cur = document.getElementById("currency").value;
+      const perGuest = Math.round(budget / guests);
+      document.getElementById("perGuestLive").textContent = `${cur}${perGuest.toLocaleString()}/guest`;
+      document.getElementById("guestTier").textContent =
+        guests < 35 ? "Intimate group" : guests < 120 ? "Medium crowd" : "Large crowd (dual-lane ops)";
+    }
+
+    document.getElementById("budget").addEventListener("input", updateLiveHelpers);
+    document.getElementById("guests").addEventListener("input", updateLiveHelpers);
+    document.getElementById("currency").addEventListener("change", updateLiveHelpers);
+    updateLiveHelpers();
+
+    function applyPersona(personaId) {
+      currentPersona = personaId;
+      document.documentElement.setAttribute("data-persona", personaId);
+      const cfg = PERSONA_CONFIG[personaId];
+
+      document.querySelectorAll(".persona-card").forEach(btn => {
+        const active = btn.dataset.persona === personaId;
+        btn.classList.toggle("active", active);
+        btn.querySelector(".persona-pill").textContent = active ? "Selected" : "Switch Vibe";
+      });
+
+      document.getElementById("heroBadge").textContent = cfg.badge;
+      document.getElementById("heroTitle").textContent = cfg.title;
+      document.getElementById("heroSubtitle").textContent = cfg.subtitle;
+      document.getElementById("formHeading").textContent = cfg.formHeading;
+      document.getElementById("formSub").textContent = cfg.formSub;
+      document.getElementById("sampleHint").textContent = cfg.sampleHint;
+
+      const chipContainer = document.getElementById("eventChips");
+      chipContainer.innerHTML = "";
+      cfg.chips.forEach(label => {
+        const c = document.createElement("button");
+        c.type = "button";
+        c.className = "chip";
+        c.textContent = label;
+        c.onclick = () => { document.getElementById("eventType").value = label; };
+        chipContainer.appendChild(c);
+      });
+
+      if (!document.getElementById("eventType").value) {
+        document.getElementById("eventType").value = cfg.chips[0];
+      }
+      updatePromptModal();
+    }
+
+    document.querySelectorAll(".persona-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.getElementById("eventType").value = PERSONA_CONFIG[card.dataset.persona].chips[0];
+        applyPersona(card.dataset.persona);
+      });
+    });
+
+    document.getElementById("btnSample").addEventListener("click", () => {
+      const s = PERSONA_CONFIG[currentPersona].sample;
+      document.getElementById("eventType").value = s.event_type;
+      document.getElementById("budget").value = s.budget;
+      document.getElementById("guests").value = s.guests;
+      document.getElementById("currency").value = s.currency;
+      document.getElementById("notes").value = s.notes;
+      updateLiveHelpers();
+    });
+
+    function setAgentState(id, statusId, cls, label) {
+      const el = document.getElementById(id);
+      el.classList.remove("working", "done", "loopback");
+      if (cls) el.classList.add(cls);
+      document.getElementById(statusId).textContent = label;
+    }
+
+    const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+    async function animateTrioSequence(apiPromise) {
+      setAgentState("nodeMastermind", "statusMastermind", "working", "Decomposing...");
+      setAgentState("nodeWorkhorse", "statusWorkhorse", "", "Waiting");
+      setAgentState("nodeAdvocate", "statusAdvocate", "", "Waiting");
+      await sleep(320);
+
+      setAgentState("nodeMastermind", "statusMastermind", "done", "Assigned ✓");
+      setAgentState("nodeWorkhorse", "statusWorkhorse", "working", "Drafting v1...");
+      await sleep(350);
+
+      setAgentState("nodeWorkhorse", "statusWorkhorse", "done", "Draft v1 Ready");
+      setAgentState("nodeAdvocate", "statusAdvocate", "loopback", "Auditing & Fixing ↺");
+      const result = await apiPromise;
+      await sleep(320);
+
+      setAgentState("nodeWorkhorse", "statusWorkhorse", "done", "Revised v2 ✓");
+      setAgentState("nodeAdvocate", "statusAdvocate", "done", "Approved ✓");
+      return result;
+    }
+
+    document.getElementById("planForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnGenerate");
+      btn.disabled = true;
+      btn.textContent = "⏳ Trio Collaborating...";
+
+      const payload = {
+        persona: currentPersona,
+        event_type: document.getElementById("eventType").value,
+        event_date: document.getElementById("eventDate").value,
+        currency: document.getElementById("currency").value,
+        budget: Number(document.getElementById("budget").value),
+        guests: Number(document.getElementById("guests").value),
+        notes: document.getElementById("notes").value,
+        api_key: sessionKey || undefined
+      };
+
+      try {
+        const apiPromise = fetch("/api/plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(r => r.json());
+
+        const data = await animateTrioSequence(apiPromise);
+        if (data.ok && data.plan) {
+          currentPlan = data.plan;
+          renderPlan(currentPlan);
+        }
+      } catch (err) {
+        alert("Could not connect to backend server. Make sure app.py is running.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Launch Agent Trio";
+      }
+    });
+
+    function renderPlan(plan) {
+      document.getElementById("emptyState").style.display = "none";
+      document.getElementById("resultsArea").style.display = "block";
+      document.getElementById("btnExportJson").disabled = false;
+      document.getElementById("btnPrint").disabled = false;
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-box"><small>Readiness Score</small><strong style="color:var(--ok)">${plan.readiness_score}/100</strong></div>
+        <div class="stat-box"><small>Total Budget</small><strong>${plan.formatted_budget}</strong></div>
+        <div class="stat-box"><small>Per Guest</small><strong>${plan.per_guest}</strong></div>
+        <div class="stat-box"><small>Guests / Date</small><strong>${plan.guests} • ${plan.event_date}</strong></div>
+      `;
+
+      document.getElementById("planSummary").textContent = plan.summary;
+      document.getElementById("engineBadge").textContent =
+        `Engine: ${plan.engine}` + (plan.engine_note ? ` — ${plan.engine_note}` : "");
+
+      // Audit list
+      document.getElementById("auditList").innerHTML = (plan.issues_caught_and_fixed || []).map(i => `
+        <div class="audit-item">
+          <span class="sev-badge">${escapeHtml(i.severity)}</span>
+          <strong>${escapeHtml(i.area)}:</strong> ${escapeHtml(i.finding)}
+          <div style="color:var(--ok); margin-top:3px;"><strong>✓ Fixed:</strong> ${escapeHtml(i.fix_requested)}</div>
+        </div>
+      `).join("");
+
+      // Schedule
+      document.getElementById("scheduleList").innerHTML = (plan.schedule || []).map(s => `
+        <div class="timeline-item">
+          <div class="time-col">${escapeHtml(s.start)} – ${escapeHtml(s.end)}</div>
+          <div>
+            <strong>${escapeHtml(s.title)}</strong>
+            ${s.tag ? `<span class="tag-pill">${escapeHtml(s.tag)}</span>` : ""}
+            <div style="font-size:0.84rem; color:var(--muted); margin-top:3px;">${escapeHtml(s.detail)}</div>
+            <div style="font-size:0.77rem; color:var(--muted); margin-top:4px;">Owner: <strong>${escapeHtml(s.owner)}</strong></div>
+          </div>
+        </div>
+      `).join("");
+
+      // Budget Donut SVG + List
+      renderBudget(plan.budget_split || []);
+
+      // Checklist
+      renderChecklist(plan.checklist || []);
+
+      // Agent Log
+      document.getElementById("agentLogList").innerHTML = (plan.agent_log || []).map(step => `
+        <div class="log-step">
+          <strong>Step ${step.step}: ${escapeHtml(step.agent)}</strong> (${escapeHtml(step.role)}) —
+          <span style="color:var(--accent); font-weight:700;">${escapeHtml(step.status)}</span>
+          <p style="margin-top:4px;">${escapeHtml(step.message)}</p>
+          <ul>${(step.items || []).map(it => `<li>${escapeHtml(it)}</li>`).join("")}</ul>
+        </div>
+      `).join("");
+    }
+
+    function renderBudget(items) {
+      let cumulative = 0;
+      const radius = 64;
+      const circumference = 2 * Math.PI * radius;
+      const circles = items.map((item, idx) => {
+        const dash = (item.pct / 100) * circumference;
+        const offset = -cumulative;
+        cumulative += dash;
+        const color = BUDGET_COLORS[idx % BUDGET_COLORS.length];
+        return `<circle cx="90" cy="90" r="${radius}" fill="transparent" stroke="${color}" stroke-width="26"
+          stroke-dasharray="${dash} ${circumference - dash}" stroke-dashoffset="${offset}" />`;
+      }).join("");
+
+      document.getElementById("budgetDonut").innerHTML = `
+        <svg width="180" height="180" viewBox="0 0 180 180" style="transform: rotate(-90deg);">
+          ${circles}
+        </svg>
+        <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">100% Balanced Split</div>
+      `;
+
+      document.getElementById("budgetList").innerHTML = items.map((item, idx) => {
+        const color = BUDGET_COLORS[idx % BUDGET_COLORS.length];
+        return `
+          <div class="budget-row">
+            <div>
+              <div><span class="color-dot" style="background:${color}"></span><strong>${escapeHtml(item.category)}</strong> (${item.pct}%)</div>
+              <small style="color:var(--muted);">${escapeHtml(item.note)} • ${escapeHtml(item.per_guest)}/guest</small>
+            </div>
+            <strong>${escapeHtml(item.formatted_amount)}</strong>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderChecklist(items) {
+      const doneCount = items.filter(t => t.done).length;
+      const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+      document.getElementById("checkProgressLabel").textContent = `${doneCount} / ${items.length} done (${pct}%)`;
+      document.getElementById("checkProgressBar").style.width = `${pct}%`;
+
+      document.getElementById("checklistItems").innerHTML = items.map((item, idx) => `
+        <label class="check-row ${item.done ? "done-task" : ""}">
+          <input type="checkbox" ${item.done ? "checked" : ""} data-idx="${idx}" />
+          <div style="flex:1;">
+            <div class="task-text" style="font-size:0.9rem; font-weight:600;">${escapeHtml(item.task)}</div>
+            <div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">
+              Phase: ${escapeHtml(item.phase)} • Owner: ${escapeHtml(item.owner)} • Priority: ${escapeHtml(item.priority)}
+            </div>
+          </div>
+        </label>
+      `).join("");
+
+      document.querySelectorAll("#checklistItems input[type='checkbox']").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const i = Number(cb.dataset.idx);
+          currentPlan.checklist[i].done = cb.checked;
+          renderChecklist(currentPlan.checklist);
+        });
+      });
+    }
+
+    document.getElementById("btnAddTask").addEventListener("click", () => {
+      if (!currentPlan) return;
+      const val = document.getElementById("newTaskInput").value.trim();
+      if (!val) return;
+      currentPlan.checklist.unshift({
+        phase: "Custom",
+        task: val,
+        owner: "You",
+        priority: "High",
+        done: false
+      });
+      document.getElementById("newTaskInput").value = "";
+      renderChecklist(currentPlan.checklist);
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Interactive Refinement
+    async function sendRefinement(text) {
+      if (!currentPlan || !text.trim()) return;
+      const btn = document.getElementById("btnRefine");
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+
+      try {
+        const res = await fetch("/api/refine", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plan: currentPlan, instruction: text })
+        });
+        const data = await res.json();
+        if (data.ok && data.plan) {
+          currentPlan = data.plan;
+          renderPlan(currentPlan);
+          const replyBox = document.getElementById("trioReplyBox");
+          replyBox.style.display = "grid";
+          replyBox.innerHTML = `
+            <div><strong>🧠 Mastermind:</strong> ${escapeHtml(data.trio_reply.mastermind)}</div>
+            <div><strong>⚙️ Workhorse:</strong> ${escapeHtml(data.trio_reply.workhorse)}</div>
+            <div><strong>😈 Devil's Advocate:</strong> ${escapeHtml(data.trio_reply.devils_advocate)}</div>
+          `;
+          document.getElementById("refineInput").value = "";
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Update Plan";
+      }
+    }
+
+    document.getElementById("btnRefine").addEventListener("click", () => {
+      sendRefinement(document.getElementById("refineInput").value);
+    });
+    document.querySelectorAll(".refine-chip").forEach(c => {
+      c.addEventListener("click", () => sendRefinement(c.dataset.msg));
+    });
+
+    // Modals & Exports
+    function updatePromptModal() {
+      const meta = personasMeta[currentPersona];
+      if (!meta) return;
+      document.getElementById("modalPersonaName").textContent = meta.label;
+      document.getElementById("promptMastermind").textContent = meta.mastermind_prompt;
+      document.getElementById("promptWorkhorse").textContent = meta.workhorse_prompt;
+      document.getElementById("promptAdvocate").textContent = meta.devils_advocate_prompt;
+    }
+
+    document.getElementById("btnPrompts").onclick = () => document.getElementById("promptsModal").classList.add("open");
+    document.getElementById("closePrompts").onclick = () => document.getElementById("promptsModal").classList.remove("open");
+    document.getElementById("btnApiModal").onclick = () => document.getElementById("apiModal").classList.add("open");
+    document.getElementById("closeApi").onclick = () => document.getElementById("apiModal").classList.remove("open");
+    document.getElementById("saveApi").onclick = () => {
+      sessionKey = document.getElementById("sessionApiKey").value.trim();
+      document.getElementById("apiModal").classList.remove("open");
+    };
+    document.getElementById("clearApi").onclick = () => {
+      sessionKey = "";
+      document.getElementById("sessionApiKey").value = "";
+      document.getElementById("apiModal").classList.remove("open");
+    };
+
+    document.getElementById("btnExportJson").onclick = () => {
+      if (!currentPlan) return;
+      const blob = new Blob([JSON.stringify(currentPlan, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `eventtrio-${currentPlan.persona}-plan.json`;
+      a.click();
+    };
+    document.getElementById("btnPrint").onclick = () => window.print();
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    applyPersona("family");
+  </script>
+</body>
+</html>
