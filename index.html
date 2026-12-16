@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>EventForge AI — Event Planner</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark">EF</span><div><b>EventForge AI</b><small>Agent Trio Event Planner</small></div></div><span class="mode" id="mode">DEMO READY</span></header>
+<main>
+<section class="hero"><p class="eyebrow">PLAN WITH THREE SPECIALIST AGENTS</p><h1>Turn your event idea<br><em>into an actionable plan.</em></h1><p class="sub">Mastermind structures the brief. Workhorse builds the plan. Devil's Advocate checks the details.</p></section>
+<section class="panel">
+  <div class="panelhead"><div><p class="eyebrow">01 / EVENT BRIEF</p><h2>Tell us about your event</h2></div><span class="tag">INR · INDIA</span></div>
+  <form id="event-form">
+    <label>Event type<input name="event_type" required minlength="2" maxlength="100" placeholder="e.g. College technology fest" value="College technology fest"></label>
+    <div class="twocol"><label>Event date<input name="date" type="date" required></label><label>Number of guests<input name="guests" type="number" min="1" max="100000" required value="150"></label></div>
+    <div class="twocol"><label>Total budget (₹)<input name="budget" type="number" min="1" max="100000000" required value="50000"></label><label>Venue type<select name="venue_type"><option>Indoor</option><option>Outdoor</option><option>Hybrid</option></select></label></div>
+    <label>Additional notes<textarea name="notes" rows="3" maxlength="1500" placeholder="Theme, equipment, special requirements..."></textarea></label>
+    <button id="submit" type="submit">Generate event plan <span>→</span></button>
+  </form>
+</section>
+<section class="panel activity" id="activity" hidden><p class="eyebrow">02 / AGENT ACTIVITY</p><h2>Planning in progress</h2><div id="logs" class="logs"></div></section>
+<section id="results" hidden>
+  <div class="resulthead"><div><p class="eyebrow">03 / VERIFIED BLUEPRINT</p><h2>Your event plan</h2></div><span id="approval" class="tag"></span></div>
+  <div id="issues"></div>
+  <div class="stats"><article><small>TOTAL BUDGET</small><b id="total"></b></article><article><small>SCHEDULE ITEMS</small><b id="schedule-count"></b></article><article><small>CHECKLIST TASKS</small><b id="task-count"></b></article></div>
+  <div class="panel"><h3>Run of show</h3><div id="schedule" class="tablewrap"></div></div>
+  <div class="panel"><h3>Budget breakdown</h3><div id="budget" class="tablewrap"></div></div>
+  <div class="panel"><h3>Readiness checklist</h3><div id="checklist"></div></div>
+  <div class="panel"><h3>Risk register</h3><div id="risks"></div></div>
+  <div class="actions"><button class="secondary" id="download-json">Export JSON</button><button class="secondary" id="download-csv">Export budget CSV</button><button class="secondary" onclick="window.print()">Print / Save PDF</button></div>
+</section>
+<footer>EventForge AI is a planning assistant. Verify permits, vendor quotes, venue capacity and safety arrangements with responsible people.</footer>
+</main><script src="/static/app.js"></script>
+</body></html>
